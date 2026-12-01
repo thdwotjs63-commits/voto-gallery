@@ -302,6 +302,17 @@ const PERSON_TAGS = new Set<string>([
   "최윤영",
   "고예림",
   "자스티스",
+  "양효진",
+  "고민지",
+]);
+
+// 상황(moment)으로 둘 한글 태그. 이 목록에 없는 '한글' 태그는 사람 이름으로 간주해
+// withTags(함께)로 보낸다. 영문 태그(coolmoment 등)는 항상 moment.
+const MOMENT_HANGUL_TAGS = new Set<string>([
+  "출근길",
+  "퇴근길",
+  "팬사인회",
+  "생일커피차",
 ]);
 
 /** 장소(체육관 등)로 분류할 태그. 정확 일치 목록 + "체육관/경기장/커피차" 같은 키워드. */
@@ -402,7 +413,13 @@ function assignPositionalTags(tags: string[]): {
       if (!locationTag) locationTag = tag;
       continue;
     }
-    // 나머지는 moment (첫 번째만 대표값으로)
+    // 미등록이어도 '한글' 태그면 사람으로 본다(목록에 없는 새 선수 자동 처리).
+    // 단 출근길·팬사인회 같은 한글 상황 태그는 moment 로 유지.
+    if (/[가-힣]/.test(bare) && !MOMENT_HANGUL_TAGS.has(bare)) {
+      if (!withTags.includes(tag)) withTags.push(tag);
+      continue;
+    }
+    // 나머지(영문 등)는 moment (첫 번째만 대표값으로)
     if (!momentTag) momentTag = tag;
   }
 
