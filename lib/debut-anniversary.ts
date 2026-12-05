@@ -32,7 +32,7 @@ export function debutAnniversaryYears(
 }
 
 export function debutAnniversaryLabel(years: number): string {
-  return `🎉 오늘은 김다인 선수 데뷔 ${years}주년! 축하해요 💙`;
+  return `🎉 오늘은 김다인 선수 데뷔 ${years}주년! 축하해요 💛💚`;
 }
 
 /** 데뷔일의 월·일 (MM-DD). 매년 이 날이 기념일. */
