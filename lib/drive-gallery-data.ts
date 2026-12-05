@@ -92,7 +92,8 @@ function filenamePartToTag(part: string): string | null {
 function extractTagsFromFilename(name: string): string[] {
   const nameNoExt = (name ?? "").replace(/\.[^.]+$/, "");
   const tags: string[] = [];
-  for (const part of nameNoExt.split("_")) {
+  // '_' 와 ',' '，'(전각) 모두 구분자로 — "이채영,이예림" 같은 복수 인물을 분리.
+  for (const part of nameNoExt.split(/[_,，]/)) {
     const tag = filenamePartToTag(part);
     if (tag && !tags.includes(tag)) tags.push(tag);
   }
@@ -304,6 +305,7 @@ const PERSON_TAGS = new Set<string>([
   "자스티스",
   "양효진",
   "고민지",
+  "조던",
 ]);
 
 // 상황(moment)으로 둘 한글 태그. 이 목록에 없는 '한글' 태그는 사람 이름으로 간주해
