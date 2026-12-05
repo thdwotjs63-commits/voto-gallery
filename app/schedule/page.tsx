@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, List as ListIcon, MapPin, Clock, Search, X, CalendarPlus, ExternalLink, Calculator, Crown, Ticket } from "lucide-react";
 import { groupByDate, buildTournamentICS, buildAllScheduleICS, buildTicketingICS, getTeamKoreaRecord, getTeamKoreaMedals, type Match, type DaySchedule } from "@/lib/schedule-data";
+import { debutAnniversaryMatch } from "@/lib/debut-anniversary";
 import { getHoliday, getDayType } from "@/lib/holidays";
 import { SiteNav } from "@/components/site-nav";
 import { PageShareButton } from "@/components/page-share-button";
@@ -42,6 +43,7 @@ const CATEGORY_STYLE: Record<string, { bg: string; text: string; label: string }
   "브이리그": { bg: "#E6F1FB", text: "#0C447C", label: "브이리그" },
   "국제경기": { bg: "#FAECE7", text: "#712B13", label: "국제경기" },
   "그 외 배구": { bg: "#E1F5EE", text: "#085041", label: "그 외 배구" },
+  "기념일": { bg: "#FBEFD6", text: "#8A5A12", label: "기념일" },
 };
 const FALLBACK_STYLE = { bg: "#F1EFE8", text: "#2C2C2A", label: "기타" };
 const HYUNDAI_STYLE = { bg: "#FEF3C7", text: "#92400E" };
@@ -304,8 +306,26 @@ export default function SchedulePage() {
     return () => { mounted = false; };
   }, []);
 
+  // 표시용: 경기 일정에 매년 데뷔 기념일(이벤트)을 끼워 넣는다.
+  // 데이터에 등장하는 연도 + 현재 보고 있는 달의 연도를 모두 커버한다.
+  // 티켓팅·팀코리아 집계는 원본 matches 를 그대로 쓰므로 영향 없음.
+  const displayMatches = useMemo(() => {
+    const years = new Set<number>();
+    for (const m of matches) {
+      const y = Number((m.date ?? "").slice(0, 4));
+      if (y) years.add(y);
+    }
+    years.add(cursor.getFullYear());
+    const anniversaries: Match[] = [];
+    for (const y of years) {
+      const ev = debutAnniversaryMatch(y);
+      if (ev) anniversaries.push(ev as Match);
+    }
+    return anniversaries.length > 0 ? [...matches, ...anniversaries] : matches;
+  }, [matches, cursor]);
+
   const filtered = useMemo(() => {
-    let result = activeCategory === "all" ? matches : matches.filter((m) => m.category === activeCategory);
+    let result = activeCategory === "all" ? displayMatches : displayMatches.filter((m) => m.category === activeCategory);
     const q = teamQuery.trim().toLowerCase();
     if (q) {
       result = result.filter(
@@ -313,7 +333,7 @@ export default function SchedulePage() {
       );
     }
     return result;
-  }, [matches, activeCategory, teamQuery]);
+  }, [displayMatches, activeCategory, teamQuery]);
   const daySchedules = useMemo(() => groupByDate(filtered), [filtered]);
   const dayMap = useMemo(() => {
     const map = new Map<string, DaySchedule>();
@@ -356,7 +376,7 @@ export default function SchedulePage() {
     () => calendarCells.some(({ date, inMonth }) => inMonth && dayMap.has(ymd(date))),
     [calendarCells, dayMap]
   );
-  const allDaySchedules = useMemo(() => groupByDate(matches), [matches]);
+  const allDaySchedules = useMemo(() => groupByDate(displayMatches), [displayMatches]);
 
   const teamKoreaRecord = useMemo(() => getTeamKoreaRecord(matches), [matches]);
   const medals = useMemo(() => getTeamKoreaMedals(matches), [matches]);
