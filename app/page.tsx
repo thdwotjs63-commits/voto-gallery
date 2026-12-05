@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { SeasonOpeningBanner } from "@/components/season-opening-banner";
+import { DebutAnniversaryBanner } from "@/components/debut-anniversary-banner";
 import { GalleryChangelog } from "@/components/gallery-changelog";
 import { SiteNav } from "@/components/site-nav";
 import {
@@ -2354,6 +2355,7 @@ export default function Home() {
           }}
         />
 
+        <DebutAnniversaryBanner className="relative z-10 shrink-0 px-4 pt-4 sm:px-8 sm:pt-6" />
         <SeasonOpeningBanner className="relative z-10 shrink-0 px-4 pt-4 sm:px-8 sm:pt-6" />
 
         <div
