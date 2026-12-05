@@ -620,6 +620,8 @@ export default function Home() {
   const [heroGamesCount, setHeroGamesCount] = useState<number | null>(null);
   const [scheduleMatches, setScheduleMatches] = useState<ScheduleMatch[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState(-1);
+  // 베스트픽 등에서 "이 사진을 열어라"를 예약 — 필터 리셋 후 배열이 갱신되면 연다.
+  const [pendingOpenPhotoId, setPendingOpenPhotoId] = useState<string | null>(null);
   const [photoDetailModalImage, setPhotoDetailModalImage] = useState<DriveImage | null>(
     null
   );
@@ -1412,6 +1414,31 @@ export default function Home() {
   useEffect(() => {
     sortedFilteredImagesRef.current = sortedFilteredImages;
   }, [sortedFilteredImages]);
+
+  // id 로 라이트박스를 연다. 현재 정렬·필터 배열에 있으면 바로, 없으면 필터를
+  // 전체로 리셋하고 예약해 둔다(아래 effect 가 배열 갱신 후 연다). 베스트픽처럼
+  // 전체 기준으로 뽑힌 사진이 필터 때문에 안 보여도 정확히 그 사진이 열리게 한다.
+  const openPhotoById = useCallback((photoId: string) => {
+    const idx = sortedFilteredImagesRef.current.findIndex((img) => img.id === photoId);
+    if (idx >= 0) {
+      setLightboxIndex(idx);
+      return;
+    }
+    setPendingOpenPhotoId(photoId);
+    setSelectedDateTag("all");
+    setSelectedLocationTag("all");
+    setSelectedMomentTag("all");
+    setSelectedWithTag("all");
+  }, []);
+
+  useEffect(() => {
+    if (!pendingOpenPhotoId) return;
+    const idx = sortedFilteredImages.findIndex((img) => img.id === pendingOpenPhotoId);
+    if (idx >= 0) {
+      setLightboxIndex(idx);
+      setPendingOpenPhotoId(null);
+    }
+  }, [pendingOpenPhotoId, sortedFilteredImages]);
 
   useEffect(() => {
     lightboxOpenPhotoIdRef.current =
@@ -2730,9 +2757,7 @@ export default function Home() {
                   <button
                     key={`best-${image.id}`}
                     type="button"
-                    onClick={() =>
-                      setLightboxIndex(images.findIndex((img) => img.id === image.id))
-                    }
+                    onClick={() => openPhotoById(image.id)}
                     className="group relative aspect-square overflow-hidden rounded-xl bg-zinc-900 shadow-[0_8px_20px_rgba(0,0,0,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(0,40,122,0.18)]"
                   >
                     <Image
