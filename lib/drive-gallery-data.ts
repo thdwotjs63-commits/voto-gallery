@@ -57,7 +57,10 @@ function extractHashtags(text: string): string[] {
 }
 
 function normalizeTag(raw: string): string {
+  // macOS 파일명 한글은 NFD(자모 분리)로 올 수 있어 "체육관" 등 키워드 매칭이
+  // 어긋난다. 맨 먼저 NFC 로 합쳐 표시·비교를 모두 정상화한다.
   return raw
+    .normalize("NFC")
     .replace(/-?\s*\(\s*\d+\s*of\s*\d+\s*\)/gi, "")
     .replace(/^[-_\s]+|[-_\s]+$/g, "")
     .replace(/^#/, "")
@@ -349,7 +352,7 @@ const LOCATION_KEYWORDS = [
 
 /** # 를 떼고 소문자로. */
 function bareTag(tag: string): string {
-  return tag.replace(/^#/, "").trim().toLowerCase();
+  return tag.normalize("NFC").replace(/^#/, "").trim().toLowerCase();
 }
 
 /**
