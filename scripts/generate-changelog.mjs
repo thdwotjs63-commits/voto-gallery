@@ -46,6 +46,8 @@ function parseGitLog() {
       const subject = parts.slice(2).join("\t").trim();
       const date = new Date(iso);
       if (Number.isNaN(date.getTime())) continue;
+      // 업데이트 내역에서 숨기고 싶은 커밋: 제목에 [skip-log] 표시
+      if (/\[skip[-\s]?log\]/i.test(subject)) continue;
       rows.push({ hash, iso, subject, date });
     }
 
