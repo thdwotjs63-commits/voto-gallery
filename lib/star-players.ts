@@ -160,6 +160,7 @@ export const STAR_PLAYERS: StarPlayer[] = [
     homepage: "https://soopers.kovo.co.kr/?gender=2",
     naverSports: "https://m.sports.naver.com/volleyball/news",
     extraLinks: [
+      { href: "/star/eri.xue/letters", label: "给你的信", sub: "一位韩国球迷写给你的信", icon: "💌", external: false },
       { href: "https://www.sooplive.com/station/soopsoopers", label: "SOOP 直播间", sub: "球队官方直播", icon: "📺", external: true },
     ],
   },
