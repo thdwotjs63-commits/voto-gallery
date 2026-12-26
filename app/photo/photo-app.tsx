@@ -112,6 +112,13 @@ const JIYUN_FRAMES: OverlayFrameDef[] = [
     src: frameAssetSrc("/frames/jiyun.png"),
     boothFeatured: true,
   },
+  {
+    id: "jiyun-2",
+    label: "HAPPY JIYUN DAY 2",
+    desc: "기본 프레임",
+    src: frameAssetSrc("/frames/jiyun-2.png"),
+    boothFeatured: true,
+  },
 ];
 
 function framesForVariant(variant: BoothVariant): OverlayFrameDef[] {
