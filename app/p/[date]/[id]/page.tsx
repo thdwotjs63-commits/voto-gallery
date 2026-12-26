@@ -7,14 +7,22 @@ import {
   isBoothDateKey,
   isBoothPhotoId,
 } from "@/lib/booth-share";
+import { boothVariantFromQuery } from "@/lib/booth-variants";
 import { SavePhotoButton } from "./save-photo-button";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "다인네컷 📸 | daeni.kr",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ e?: string | string[] }>;
+}): Promise<Metadata> {
+  const variant = boothVariantFromQuery((await searchParams).e);
+  return {
+    title: variant.id === "daeni" ? "다인네컷 📸 | daeni.kr" : variant.downloadPageTitle,
+    robots: { index: false, follow: false },
+  };
+}
 
 async function boothPhotoExists(date: string, id: string): Promise<boolean> {
   if (!isBoothDateKey(date) || !isBoothPhotoId(id)) return false;
@@ -31,25 +39,28 @@ async function boothPhotoExists(date: string, id: string): Promise<boolean> {
 
 export default async function BoothPhotoPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ date: string; id: string }>;
+  searchParams: Promise<{ e?: string | string[] }>;
 }) {
   const { date, id } = await params;
+  const variant = boothVariantFromQuery((await searchParams).e);
   const exists = await boothPhotoExists(date, id);
   const src = boothPhotoApiPath(date, id);
 
   return (
     <main className="flex min-h-dvh flex-col items-center bg-white px-4 pb-10 pt-5 text-zinc-900">
-      <p className="text-sm font-semibold tracking-wide text-zinc-500">다인네컷 📸</p>
+      <p className="text-sm font-semibold tracking-wide text-zinc-500">{variant.downloadPageTitle}</p>
       {exists ? (
         <div className="mt-4 flex w-full max-w-md flex-col items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={src}
-            alt="다인네컷 사진"
+            alt={`${variant.shareTitle} 사진`}
             className="max-h-[78dvh] w-auto max-w-full rounded-lg shadow-[0_6px_28px_rgba(28,28,36,0.14)]"
           />
-          <SavePhotoButton src={src} fileName={`daeni-4cut-${date}.jpg`} />
+          <SavePhotoButton src={src} fileName={`${variant.fileNamePrefix}-${date}.jpg`} />
           <p className="text-center text-xs leading-relaxed text-zinc-500">
             아이폰은 사진을 길게 눌러 &lsquo;사진 앱에 저장&rsquo;도 돼요
           </p>

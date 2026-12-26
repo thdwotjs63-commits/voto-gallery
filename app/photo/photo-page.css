@@ -476,3 +476,9 @@
   font-weight: 600;
   opacity: 0.85;
 }
+
+/* /jiyun — HAPPY JIYUN DAY 의뢰 페이지: 프레임의 파랑을 배경에 옅게 */
+.photo-page--jiyun {
+  --bg: #e3f4fc;
+  --navy: #0b6fa4;
+}

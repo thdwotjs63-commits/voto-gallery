@@ -1,8 +1,8 @@
 export const BOOTH_SEQ_STORAGE_KEY = "voto-photo-booth-seq";
 
-export function readBoothSequence(): number {
+export function readBoothSequence(storageKey = BOOTH_SEQ_STORAGE_KEY): number {
   try {
-    const raw = localStorage.getItem(BOOTH_SEQ_STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey);
     const n = parseInt(raw ?? "0", 10);
     if (!Number.isFinite(n) || n < 0) return 0;
     return n;
@@ -11,16 +11,16 @@ export function readBoothSequence(): number {
   }
 }
 
-export function writeBoothSequence(value: number) {
+export function writeBoothSequence(value: number, storageKey = BOOTH_SEQ_STORAGE_KEY) {
   try {
-    localStorage.setItem(BOOTH_SEQ_STORAGE_KEY, String(Math.max(0, Math.floor(value))));
+    localStorage.setItem(storageKey, String(Math.max(0, Math.floor(value))));
   } catch {
     /* ignore */
   }
 }
 
-export function resetBoothSequence() {
-  writeBoothSequence(0);
+export function resetBoothSequence(storageKey = BOOTH_SEQ_STORAGE_KEY) {
+  writeBoothSequence(0, storageKey);
 }
 
 export const BOOTH_KEY_STORAGE_KEY = "voto-photo-booth-key";
@@ -43,9 +43,9 @@ export function writeBoothKey(value: string) {
 }
 
 /** 다음 저장에 쓸 순번 (1부터)을 반환하고 localStorage 를 갱신 */
-export function allocateNextBoothSequence(): number {
-  const next = readBoothSequence() + 1;
-  writeBoothSequence(next);
+export function allocateNextBoothSequence(storageKey = BOOTH_SEQ_STORAGE_KEY): number {
+  const next = readBoothSequence(storageKey) + 1;
+  writeBoothSequence(next, storageKey);
   return next;
 }
 
@@ -60,22 +60,34 @@ function formatBoothDateYmd(date: Date): string {
   return `${y}${mo}${d}`;
 }
 
+export type BoothFileNameOptions = {
+  /** 기본 "daeni-4cut" */
+  prefix?: string;
+  /** 기본 true. 프레임이 하나뿐인 페이지는 false */
+  includeFrameId?: boolean;
+};
+
 export function buildBoothCompositeFileName(
   frameId: string,
   seq: number,
-  date = new Date()
+  date = new Date(),
+  options: BoothFileNameOptions = {}
 ): string {
+  const prefix = options.prefix ?? "daeni-4cut";
+  const tail = `${formatBoothDateYmd(date)}-${formatBoothSequenceLabel(seq)}.jpg`;
+  if (options.includeFrameId === false) return `${prefix}-${tail}`;
   const safeId = frameId.replace(/[^a-z0-9-]/gi, "") || "frame";
-  return `daeni-4cut-${safeId}-${formatBoothDateYmd(date)}-${formatBoothSequenceLabel(seq)}.jpg`;
+  return `${prefix}-${safeId}-${tail}`;
 }
 
 export function buildBoothOriginalFileName(
   frameId: string,
   seq: number,
   slotIndex: number,
-  date = new Date()
+  date = new Date(),
+  options: BoothFileNameOptions = {}
 ): string {
-  const base = buildBoothCompositeFileName(frameId, seq, date).replace(/\.jpg$/i, "");
+  const base = buildBoothCompositeFileName(frameId, seq, date, options).replace(/\.jpg$/i, "");
   return `${base}-${slotIndex + 1}.jpg`;
 }
 
