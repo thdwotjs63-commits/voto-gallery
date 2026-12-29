@@ -30,6 +30,7 @@ import {
 import { buildMatchPhotoAltFromFilename } from "@/lib/image-alt";
 import { triggerPhotoDownload } from "@/lib/photo-download";
 import { SiteNav } from "@/components/site-nav";
+import { PhotoRequestModal } from "@/components/photo-request-modal";
 
 const BLUR_PLACEHOLDER =
   "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjMjcyNzI3Ii8+PC9zdmc+";
@@ -68,6 +69,8 @@ export function VotoCategoryHome({
   const router = useRouter();
   const pathname = usePathname();
   const [category, setCategory] = useState<VotoCategoryId>(initialCategory);
+  const [requestOpen, setRequestOpen] = useState(false);
+  const [requestKey, setRequestKey] = useState(0);
   const [images, setImages] = useState<VotoImage[]>([]);
   const [sortOrder, setSortOrder] = useState<"latest" | "oldest">("latest");
   const [loading, setLoading] = useState(true);
@@ -312,6 +315,18 @@ export function VotoCategoryHome({
               </button>
             ))}
           </nav>
+          )}
+          {hideChrome ? null : (
+            <button
+              type="button"
+              onClick={() => {
+                setRequestKey((k) => k + 1);
+                setRequestOpen(true);
+              }}
+              className="inline-flex min-h-9 shrink-0 touch-manipulation items-center gap-1.5 rounded-full border border-amber-400/70 bg-amber-400/15 px-3.5 py-1.5 text-xs font-semibold text-amber-100 transition hover:bg-amber-400/25 sm:text-sm"
+            >
+              📸 사진 신청
+            </button>
           )}
         </div>
       </header>
@@ -577,6 +592,7 @@ export function VotoCategoryHome({
           {shareToast}
         </p>
       ) : null}
+      <PhotoRequestModal key={requestKey} open={requestOpen} onClose={() => setRequestOpen(false)} />
     </div>
   );
 }
