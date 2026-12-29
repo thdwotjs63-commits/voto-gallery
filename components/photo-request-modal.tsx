@@ -11,6 +11,10 @@ import {
 
 const CUSTOM = "__custom__";
 
+// 환경변수로 신청 받기 on/off. "false" 면 마감. (미설정이면 열림)
+const REQUESTS_OPEN =
+  (process.env.NEXT_PUBLIC_REQUESTS_OPEN ?? "true").toLowerCase() !== "false";
+
 type Props = {
   open: boolean;
   onClose: () => void;
@@ -112,7 +116,26 @@ export function PhotoRequestModal({ open, onClose }: Props) {
           </button>
         </div>
 
-        {done ? (
+        {!REQUESTS_OPEN ? (
+          <div className="flex flex-col items-center gap-3 px-5 py-10 text-center">
+            <span className="text-4xl" aria-hidden>🙏</span>
+            <p className="text-sm font-semibold text-white">지금은 신청을 잠깐 쉬어가요</p>
+            <p className="text-xs leading-relaxed text-zinc-400">
+              신청이 너무 많이 들어와서 잠시 마감했어요!
+              <br />
+              들어온 신청부터 차근차근 올리고,
+              <br />
+              정리되면 다시 열게요 :)
+            </p>
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-2 rounded-lg bg-amber-400 px-5 py-2 text-sm font-semibold text-black transition hover:bg-amber-300"
+            >
+              닫기
+            </button>
+          </div>
+        ) : done ? (
           <div className="flex flex-col items-center gap-3 px-5 py-10 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-400/15">
               <Check className="h-7 w-7 text-amber-300" />

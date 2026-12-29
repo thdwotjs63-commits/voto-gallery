@@ -325,7 +325,9 @@ export function VotoCategoryHome({
               }}
               className="inline-flex min-h-9 shrink-0 touch-manipulation items-center gap-1.5 rounded-full border border-amber-400/70 bg-amber-400/15 px-3.5 py-1.5 text-xs font-semibold text-amber-100 transition hover:bg-amber-400/25 sm:text-sm"
             >
-              📸 사진 신청
+              {(process.env.NEXT_PUBLIC_REQUESTS_OPEN ?? "true").toLowerCase() !== "false"
+                ? "📸 사진 신청"
+                : "📸 신청 마감"}
             </button>
           )}
         </div>

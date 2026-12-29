@@ -12,6 +12,13 @@ function json(body: unknown, status = 200) {
 
 /** 공개: 사진 신청 접수 */
 export async function POST(req: NextRequest) {
+  // 신청 마감 스위치 (환경변수)
+  const open =
+    (process.env.NEXT_PUBLIC_REQUESTS_OPEN ?? "true").toLowerCase() !== "false";
+  if (!open) {
+    return json({ ok: false, error: "requests_closed" }, 403);
+  }
+
   let body: Record<string, unknown>;
   try {
     body = (await req.json()) as Record<string, unknown>;
