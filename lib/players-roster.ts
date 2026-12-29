@@ -217,6 +217,66 @@ export function getTeamRoster(teamId: TierTeamId): readonly RosterPlayer[] {
   return PLAYERS_ROSTER[teamId];
 }
 
+/** 사진 신청 드롭다운에만 추가. 취향표 로스터·선수 사진은 아직 없음 */
+const PHOTO_REQUEST_EXTRA_PLAYERS: Partial<
+  Record<TierTeamId, readonly Pick<RosterPlayer, "no" | "name">[]>
+> = {
+  현대건설: [
+    { no: 19, name: "정가영" },
+    { no: 23, name: "김윤우" },
+  ],
+  흥국생명: [
+    { no: 5, name: "홍수화" },
+    { no: 22, name: "노윤아" },
+    { no: 24, name: "강민주" },
+  ],
+  정관장: [
+    { no: 1, name: "오세인" },
+    { no: 2, name: "김아중" },
+    { no: 11, name: "김다솔" },
+  ],
+  GS칼텍스: [
+    { no: 13, name: "박은빈" },
+    { no: 16, name: "오해솔" },
+  ],
+  한국도로공사: [
+    { no: 15, name: "김현아" },
+    { no: 20, name: "유다은" },
+    { no: 21, name: "나민지" },
+  ],
+  IBK기업은행: [
+    { no: 6, name: "곽도연" },
+    { no: 10, name: "오드리박" },
+  ],
+  SOOP: [
+    { no: 3, name: "이혜수" },
+    { no: 6, name: "김미주" },
+    { no: 7, name: "김주솔" },
+  ],
+  원더독스: [
+    { no: 5, name: "김윤하" },
+    { no: 13, name: "윤결" },
+    { no: 15, name: "츠바키" },
+  ],
+};
+
+/** 사진 신청 드롭다운에서만 제외. 임의해지·이적 등 */
+const PHOTO_REQUEST_REMOVED_NOS: Partial<Record<TierTeamId, readonly number[]>> = {
+  IBK기업은행: [18], // 강유정 임의해지
+  원더독스: [18], // 김다솔 정관장 이적
+};
+
+/** 사진 신청용 명단. 기본 로스터에 추가·제외를 반영하고 등번호 순으로 합친다. */
+export function getPhotoRequestRoster(teamId: TierTeamId): readonly RosterPlayer[] {
+  const extras = PHOTO_REQUEST_EXTRA_PLAYERS[teamId] ?? [];
+  const removed = new Set(PHOTO_REQUEST_REMOVED_NOS[teamId] ?? []);
+  if (!extras.length && removed.size === 0) return PLAYERS_ROSTER[teamId];
+  return [
+    ...PLAYERS_ROSTER[teamId].filter((p) => !removed.has(p.no)),
+    ...extras.map((p) => ({ ...p, photo: "" })),
+  ].sort((a, b) => a.no - b.no);
+}
+
 export function findRosterPlayer(teamId: TierTeamId, no: number): RosterPlayer | undefined {
   return PLAYERS_ROSTER[teamId].find((p) => p.no === no);
 }

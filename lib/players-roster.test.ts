@@ -4,9 +4,11 @@ import {
   TIER_TEAMS,
   TIER_TEAMS_CORE,
   findRosterPlayer,
+  getPhotoRequestRoster,
   getVisibleTierTeams,
   rosterPlayerLabel,
   rosterPlayerUrl,
+  type TierTeamId,
 } from "./players-roster";
 import { chartTitle, tierChartExportScale } from "./tier-chart";
 
@@ -60,6 +62,47 @@ describe("players-roster", () => {
 
     const inkusi = findRosterPlayer("원더독스", 3);
     expect(rosterPlayerLabel(inkusi!)).toBe("3 인쿠시");
+  });
+
+  it("adds Hyundai 19 정가영 and 23 김윤우 to the photo request roster in jersey order", () => {
+    const labels = getPhotoRequestRoster("현대건설").map(rosterPlayerLabel);
+    expect(labels).toContain("19 정가영");
+    expect(labels).toContain("23 김윤우");
+    expect(labels.indexOf("19 정가영")).toBe(labels.indexOf("18 한미르") + 1);
+    expect(labels.indexOf("23 김윤우")).toBe(labels.indexOf("21 조던") + 1);
+    expect(PLAYERS_ROSTER["현대건설"].some((p) => p.no === 19 || p.no === 23)).toBe(
+      false
+    );
+  });
+
+  it("adds season roster updates to the photo request dropdown and drops released or transferred players", () => {
+    const expected: Partial<Record<TierTeamId, readonly string[]>> = {
+      GS칼텍스: ["13 박은빈", "16 오해솔"],
+      한국도로공사: ["15 김현아", "20 유다은", "21 나민지"],
+      흥국생명: ["5 홍수화", "22 노윤아", "24 강민주"],
+      IBK기업은행: ["6 곽도연", "10 오드리박"],
+      정관장: ["1 오세인", "2 김아중", "11 김다솔"],
+      SOOP: ["3 이혜수", "6 김미주", "7 김주솔"],
+      원더독스: ["5 김윤하", "13 윤결", "15 츠바키"],
+    };
+
+    for (const [teamId, labels] of Object.entries(expected)) {
+      const rosterLabels = getPhotoRequestRoster(teamId as TierTeamId).map(
+        rosterPlayerLabel
+      );
+      for (const label of labels) {
+        expect(rosterLabels).toContain(label);
+      }
+    }
+
+    expect(getPhotoRequestRoster("IBK기업은행").map(rosterPlayerLabel)).not.toContain(
+      "18 강유정"
+    );
+    expect(getPhotoRequestRoster("원더독스").map(rosterPlayerLabel)).not.toContain(
+      "18 김다솔"
+    );
+    expect(PLAYERS_ROSTER["IBK기업은행"].some((p) => p.name === "강유정")).toBe(true);
+    expect(PLAYERS_ROSTER["원더독스"].some((p) => p.name === "김다솔")).toBe(true);
   });
 });
 

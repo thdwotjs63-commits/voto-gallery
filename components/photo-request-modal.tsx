@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { X, Send, Check } from "lucide-react";
 import {
   TIER_TEAMS,
-  getTeamRoster,
+  getPhotoRequestRoster,
   rosterPlayerLabel,
   type TierTeamId,
 } from "@/lib/players-roster";
@@ -27,7 +27,7 @@ export function PhotoRequestModal({ open, onClose }: Props) {
   const [err, setErr] = useState<string | null>(null);
 
   const roster = useMemo(
-    () => (teamId ? getTeamRoster(teamId) : []),
+    () => (teamId ? getPhotoRequestRoster(teamId) : []),
     [teamId]
   );
 
