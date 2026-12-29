@@ -240,7 +240,7 @@ export function PhotoRequestModal({ open, onClose }: Props) {
               {sending ? "신청 중…" : "신청하기"}
             </button>
             <p className="text-center text-[11px] text-zinc-500">
-              신청 내용은 운영자만 확인하며, 모든 신청이 올라가는 건 아니에요.
+              신청 내용은 저만 확인해요~! 모든 신청을 다 올릴 순 없겠지만 있는 건 최대한!
             </p>
           </div>
         )}
