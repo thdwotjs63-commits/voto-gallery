@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 import {
+  getPhotoRequestById,
   listPhotoRequests,
+  markPhotoRequestNotified,
   setPhotoRequestStatus,
   tallyPhotoRequests,
   type PhotoRequestStatus,
 } from "@/lib/photo-requests";
+import {
+  sendRequestEmail,
+  type RequestEmailKind,
+} from "@/lib/send-request-email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -63,6 +69,42 @@ export async function PATCH(req: NextRequest) {
   }
   try {
     await setPhotoRequestStatus(id, status);
+    return json({ ok: true });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return json({ error: message }, 500);
+  }
+}
+
+
+/** 관리: 신청자에게 알림 메일 발송 (kind=uploaded|newyear) */
+export async function POST(req: NextRequest) {
+  if (!isValidAdmin(req)) return json({ error: "unauthorized" }, 401);
+  let body: Record<string, unknown>;
+  try {
+    body = (await req.json()) as Record<string, unknown>;
+  } catch {
+    return json({ error: "bad_json" }, 400);
+  }
+  const id = String(body.id ?? "");
+  const kind = String(body.kind ?? "") as RequestEmailKind;
+  if (!id || (kind !== "uploaded" && kind !== "newyear")) {
+    return json({ error: "bad_params" }, 400);
+  }
+
+  try {
+    const row = await getPhotoRequestById(id);
+    if (!row) return json({ error: "not_found" }, 404);
+    if (!row.email) return json({ error: "no_email" }, 400);
+
+    const sent = await sendRequestEmail({
+      to: row.email,
+      player: row.player,
+      kind,
+    });
+    if (!sent.ok) return json({ error: sent.error }, 502);
+
+    await markPhotoRequestNotified(id);
     return json({ ok: true });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

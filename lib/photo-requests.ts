@@ -162,3 +162,33 @@ export async function setPhotoRequestStatus(
     throw new Error(error.message);
   }
 }
+
+/** 관리: id 로 신청 1건 조회 (발송 시 이메일 확인용) */
+export async function getPhotoRequestById(
+  id: string
+): Promise<PhotoRequestRow | null> {
+  const db = getSupabaseServerClient();
+  const { data, error } = await db
+    .from("photo_requests")
+    .select("id,team,player,is_custom,email,memo,status,notified_at,created_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) {
+    console.error("[photo_requests] getById failed:", error.code, error.message);
+    throw new Error(error.message);
+  }
+  return data ? mapRow(data as DbRow) : null;
+}
+
+/** 관리: 알림 발송 시각 기록 */
+export async function markPhotoRequestNotified(id: string): Promise<void> {
+  const db = getSupabaseServerClient();
+  const { error } = await db
+    .from("photo_requests")
+    .update({ notified_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) {
+    console.error("[photo_requests] notified update failed:", error.code, error.message);
+    throw new Error(error.message);
+  }
+}

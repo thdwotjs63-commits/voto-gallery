@@ -81,6 +81,41 @@ export function RequestAdminClient() {
     }
   }, [load]);
 
+  const [sendingId, setSendingId] = useState<string | null>(null);
+
+  async function notify(row: PhotoRequestRow, kind: "uploaded" | "newyear") {
+    if (!row.email || sendingId) return;
+    const label = kind === "uploaded" ? "사진 올림" : "신년인사";
+    if (!window.confirm(`${row.email} 로\n"${label}" 메일을 보낼까요?`)) return;
+    setSendingId(row.id);
+    try {
+      const res = await fetch("/api/photo-request/admin", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-password": encodeURIComponent(pw),
+        },
+        body: JSON.stringify({ id: row.id, kind }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        window.alert("발송 실패: " + (data.error ?? res.status));
+      } else {
+        setRows((prev) =>
+          prev.map((r) =>
+            r.id === row.id
+              ? { ...r, notifiedAt: new Date().toISOString() }
+              : r
+          )
+        );
+      }
+    } catch {
+      window.alert("발송에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      setSendingId(null);
+    }
+  }
+
   async function toggleStatus(row: PhotoRequestRow) {
     const next = row.status === "done" ? "new" : "done";
     // 낙관적 업데이트
@@ -242,16 +277,25 @@ export function RequestAdminClient() {
                   >
                     {r.status === "done" ? "되돌리기" : "처리완료"}
                   </button>
-                  {/* 2단계: 이메일 발송 버튼 자리 */}
-                  {r.email && !r.notifiedAt ? (
-                    <button
-                      type="button"
-                      disabled
-                      title="이메일 발송은 준비 중이에요 (Resend 연동 예정)"
-                      className="cursor-not-allowed rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-zinc-600"
-                    >
-                      ✉ 알림 보내기 (준비중)
-                    </button>
+                  {r.email ? (
+                    <div className="flex flex-col items-end gap-1">
+                      <button
+                        type="button"
+                        disabled={sendingId === r.id}
+                        onClick={() => void notify(r, "uploaded")}
+                        className="rounded-lg border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 text-xs font-medium text-amber-200 transition hover:bg-amber-400/20 disabled:opacity-40"
+                      >
+                        📸 사진 올렸어요
+                      </button>
+                      <button
+                        type="button"
+                        disabled={sendingId === r.id}
+                        onClick={() => void notify(r, "newyear")}
+                        className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-zinc-300 transition hover:bg-white/10 disabled:opacity-40"
+                      >
+                        🎉 신년인사
+                      </button>
+                    </div>
                   ) : null}
                 </div>
               </div>
