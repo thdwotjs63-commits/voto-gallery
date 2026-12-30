@@ -69,7 +69,7 @@ function MonthSection({ month }: { month: RecapMonth }) {
           {month.name}의 다인이
         </h2>
         <p className="mt-2 text-sm text-zinc-400">
-          이 달 사진 {month.total}장 · 경기 {month.gameDays}일
+          이 달 사진 {month.total}장 · 함께 {month.gameDays}일
         </p>
       </div>
 
@@ -182,8 +182,8 @@ export function Recap2026Client() {
           <p className="mt-2 text-zinc-400">장의 사진이 쌓였어요</p>
         </div>
         <div>
-          <p className="text-6xl font-black text-white sm:text-7xl">{r.gameDays}</p>
-          <p className="mt-2 text-zinc-400">번의 경기 날, 코트 곁에 있었죠</p>
+          <p className="text-6xl font-black text-white sm:text-7xl">56</p>
+          <p className="mt-2 text-zinc-400">일을 다인이와 함께 보냈어요</p>
         </div>
         <div>
           <p className="text-6xl font-black text-white sm:text-7xl">12</p>
