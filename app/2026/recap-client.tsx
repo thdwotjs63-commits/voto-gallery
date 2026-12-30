@@ -121,6 +121,38 @@ export function Recap2026Client() {
     return () => clearTimeout(t);
   }, []);
 
+  // 녹화 전용 자동 스크롤: /2026?auto=1 로 들어오면 인트로 후 끝까지 부드럽게 스크롤
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("auto") !== "1") return;
+    const speed = Number(params.get("speed") || "60"); // px/초
+    let raf = 0;
+    let last = 0;
+    let running = false;
+    const startDelay = Number(params.get("delay") || "2600");
+    const step = (ts: number) => {
+      if (!last) last = ts;
+      const dt = (ts - last) / 1000;
+      last = ts;
+      const max = document.body.scrollHeight - window.innerHeight;
+      if (window.scrollY < max - 2) {
+        window.scrollBy(0, speed * dt);
+        raf = requestAnimationFrame(step);
+      } else {
+        running = false;
+      }
+    };
+    const startTimer = setTimeout(() => {
+      running = true;
+      raf = requestAnimationFrame(step);
+    }, startDelay);
+    return () => {
+      clearTimeout(startTimer);
+      if (running) cancelAnimationFrame(raf);
+    };
+  }, []);
+
   // 인트로 떠다니는 카드: 각 월 첫 사진 모아 흩뿌림
   const floatCards = r.months.map((m) => m.photos[0]).filter(Boolean).slice(0, 12);
 
