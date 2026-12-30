@@ -235,9 +235,9 @@ export function Recap2026Client() {
           <span className="mt-1 block text-[11.5vw] sm:text-[88px]">고마웠어요 💛💚</span>
         </h2>
         <p className="leading-relaxed text-zinc-400">
-          올 한 해도 다인이의 모든 순간을 담았어요.
+          올 한 해, 다인이의 순간순간을 담느라 너무 즐거웠어요.
           <br />
-          2027년에도 코트 위의 다인이를 응원할게요.
+          2027년에도 코트 위의 다인이를 더더더욱 응원해보아요!
         </p>
         <div className="mt-6 flex items-center justify-center">
           <Link
