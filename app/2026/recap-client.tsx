@@ -4,16 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { RECAP_2026, type RecapMonth } from "@/lib/recap-2026";
 
-const TEAM_LABEL: Record<string, string> = {
-  hyundai: "현대건설",
-  women_volleyball: "여자배구",
-  team_korea: "팀코리아",
-};
-
 function fmtDate(d: string): string {
   // 261227 -> 12.27
   if (d.length !== 6) return d;
   return `${Number(d.slice(2, 4))}.${Number(d.slice(4, 6))}`;
+}
+
+/** "261227 3라운드 수퍼스전" -> "3라운드 수퍼스전" (앞 날짜 6자리 제거) */
+function cleanLabel(label: string): string {
+  return label.replace(/^\d{6}\s*/, "").trim();
 }
 
 /** 스크롤 진입 시 보이게 */
@@ -84,22 +83,25 @@ function MonthSection({ month }: { month: RecapMonth }) {
                 shown ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"
               }`}
               style={{
-                width: p.w > p.h ? "320px" : "210px",
+                width: p.ratio === "landscape" ? "320px" : "210px",
                 transitionDelay: `${Math.min(i * 90, 600)}ms`,
               }}
             >
               <img
                 src={p.src}
-                alt={`${month.name} ${p.player || TEAM_LABEL[p.team] || ""}`.trim()}
+                alt={`${month.name} ${cleanLabel(p.label)}`.trim()}
                 loading="lazy"
                 className="h-[300px] w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 referrerPolicy="no-referrer"
               />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3">
-                <p className="text-sm font-bold text-white">
-                  {p.player || TEAM_LABEL[p.team] || "경기"}
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-3">
+                <p className="line-clamp-2 text-sm font-bold leading-tight text-white">
+                  {cleanLabel(p.label) || "경기"}
                 </p>
-                <p className="text-xs text-zinc-300">{fmtDate(p.date)}</p>
+                <p className="mt-0.5 text-xs text-zinc-300">
+                  {fmtDate(p.date)}
+                  {p.location ? ` · ${p.location}` : ""}
+                </p>
               </figcaption>
             </figure>
           ))}
