@@ -8,6 +8,9 @@ type LettersPageProps = {
   params: Promise<{ name: string }>;
 };
 
+// 날짜 기반 공개(publishAt)가 매 접속마다 반영되도록 동적 렌더
+export const dynamic = "force-dynamic";
+
 // 비공개 편지 공간 — 검색 노출 막기
 export const metadata: Metadata = {
   title: "给你的信",

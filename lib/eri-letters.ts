@@ -12,12 +12,15 @@ export type EriLetter = {
   title: string;
   /** 중국어 전문 (문단은 빈 줄로 구분). 들여쓰기·문장부호 그대로. */
   body: string;
+  /** 공개 시작일 (YYYY-MM-DD, 한국시간 0시 기준). 이 날짜 전엔 목록·열람에서 숨김. 없으면 즉시 공개. */
+  publishAt?: string;
 };
 
 export const ERI_LETTERS: EriLetter[] = [
   {
     id: "2027-newyear",
     date: "2027-01-01",
+    publishAt: "2027-01-01",
     title: "新年快乐 🎉 第二封信",
     body: `亲爱的 Eri：
 
@@ -63,11 +66,29 @@ export const ERI_LETTERS: EriLetter[] = [
   },
 ];
 
-/** 최신 편지가 먼저 오도록 날짜 내림차순 정렬된 목록 */
-export function sortedEriLetters(): EriLetter[] {
-  return [...ERI_LETTERS].sort((a, b) => b.date.localeCompare(a.date));
+/** 한국시간 기준 오늘(YYYY-MM-DD). publishAt 비교용. */
+function todayKST(): string {
+  const now = new Date();
+  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  return kst.toISOString().slice(0, 10);
 }
 
+/** 이 편지가 지금 공개 상태인지 (publishAt 이 없거나, 오늘이 그 날짜 이상이면 공개) */
+export function isEriLetterPublished(letter: EriLetter): boolean {
+  if (!letter.publishAt) return true;
+  return todayKST() >= letter.publishAt;
+}
+
+/** 공개된 편지만, 최신이 먼저 오도록 날짜 내림차순 정렬 */
+export function sortedEriLetters(): EriLetter[] {
+  return [...ERI_LETTERS]
+    .filter(isEriLetterPublished)
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** id 로 편지 조회 — 아직 공개 전인 편지는 찾지 못한 것으로 처리 */
 export function findEriLetter(id: string): EriLetter | null {
-  return ERI_LETTERS.find((l) => l.id === id) ?? null;
+  const found = ERI_LETTERS.find((l) => l.id === id) ?? null;
+  if (found && !isEriLetterPublished(found)) return null;
+  return found;
 }
