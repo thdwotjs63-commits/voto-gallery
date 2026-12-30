@@ -63,10 +63,10 @@ function MonthSection({ month }: { month: RecapMonth }) {
         }`}
       >
         <p className="text-sm font-semibold uppercase tracking-[0.25em] text-amber-300/90">
-          {month.name} · {month.tag}
+          {month.tag}
         </p>
         <h2 className="mt-2 text-3xl font-black text-white sm:text-5xl">
-          {month.name}의 다인이
+          {month.name}
         </h2>
         <p className="mt-2 text-sm text-zinc-400">
           이 달 사진 {month.total}장
