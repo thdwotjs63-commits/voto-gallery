@@ -32,6 +32,7 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { SeasonOpeningBanner } from "@/components/season-opening-banner";
 import { DebutAnniversaryBanner } from "@/components/debut-anniversary-banner";
+import { Recap2026Banner, Recap2026Popup } from "@/components/recap-2026-promo";
 import { GalleryChangelog } from "@/components/gallery-changelog";
 import { SiteNav } from "@/components/site-nav";
 import {
@@ -2382,8 +2383,10 @@ export default function Home() {
           }}
         />
 
+        <Recap2026Banner className="relative z-10 shrink-0 px-4 pt-4 sm:px-8 sm:pt-6" />
         <DebutAnniversaryBanner className="relative z-10 shrink-0 px-4 pt-4 sm:px-8 sm:pt-6" />
         <SeasonOpeningBanner className="relative z-10 shrink-0 px-4 pt-4 sm:px-8 sm:pt-6" />
+        <Recap2026Popup />
 
         <div
           className={`relative z-10 flex min-h-0 flex-1 flex-col items-center justify-end px-6 pb-16 text-center text-white transition-all duration-1000 sm:pb-20 ${
