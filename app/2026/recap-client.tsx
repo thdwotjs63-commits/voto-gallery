@@ -69,7 +69,7 @@ function MonthSection({ month }: { month: RecapMonth }) {
           {month.name}의 다인이
         </h2>
         <p className="mt-2 text-sm text-zinc-400">
-          이 달 사진 {month.total}장 · 함께 {month.gameDays}일
+          이 달 사진 {month.total}장
         </p>
       </div>
 
