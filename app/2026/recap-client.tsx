@@ -208,18 +208,12 @@ export function Recap2026Client() {
           <br />
           2027년에도 코트 위의 다인이를 응원할게요.
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/voto"
-            className="rounded-full bg-amber-400 px-6 py-3 text-sm font-bold text-black transition hover:bg-amber-300"
-          >
-            📸 전체 사진 보러가기
-          </Link>
+        <div className="mt-6 flex items-center justify-center">
           <Link
             href="/"
-            className="rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-zinc-200 transition hover:bg-white/10"
+            className="rounded-full bg-amber-400 px-7 py-3 text-sm font-bold text-black transition hover:bg-amber-300"
           >
-            daeni.kr 홈
+            🏠 daeni.kr 홈으로
           </Link>
         </div>
       </section>
