@@ -197,11 +197,10 @@ export function Recap2026Client() {
       ))}
 
       {/* ===== 마무리 ===== */}
-      <section className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center gap-6 px-5 py-28 text-center">
-        <h2 className="text-4xl font-black text-white sm:text-6xl">
-          2026,
-          <br />
-          고마웠어요 💛💚
+      <section className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center gap-6 px-5 py-28 text-center">
+        <h2 className="font-black leading-[0.95] text-white">
+          <span className="block text-[26vw] tracking-tighter sm:text-[200px]">2026,</span>
+          <span className="mt-1 block text-[11.5vw] sm:text-[88px]">고마웠어요 💛💚</span>
         </h2>
         <p className="leading-relaxed text-zinc-400">
           올 한 해도 다인이의 모든 순간을 담았어요.
